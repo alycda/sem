@@ -929,4 +929,65 @@ func main() {}
         assert!(names.contains(&"x"), "Should find grouped const x, got: {:?}", names);
         assert!(names.contains(&"main"), "Should find func main, got: {:?}", names);
     }
+
+    #[test]
+    fn test_dart_entity_extraction() {
+        let code = r#"
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MyApp());
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(home: Scaffold(body: Text('Hello')));
+  }
+}
+
+class Counter extends StatefulWidget {
+  final String title;
+  const Counter({super.key, required this.title});
+
+  @override
+  State<Counter> createState() => _CounterState();
+}
+
+mixin Logging {
+  void log(String message) => print(message);
+}
+
+enum Status { active, inactive, deleted }
+
+extension StringExtension on String {
+  String capitalize() => '${this[0].toUpperCase()}${substring(1)}';
+}
+"#;
+        let plugin = CodeParserPlugin;
+        let entities = plugin.extract_entities(code, "main.dart");
+        let names: Vec<&str> = entities.iter().map(|e| e.name.as_str()).collect();
+        let types: Vec<&str> = entities.iter().map(|e| e.entity_type.as_str()).collect();
+        eprintln!("Dart entities: {:?}", entities.iter().map(|e| (&e.name, &e.entity_type)).collect::<Vec<_>>());
+
+        assert!(names.contains(&"main"), "Should find top-level function main, got: {:?}", names);
+        assert!(names.contains(&"MyApp"), "Should find class MyApp, got: {:?}", names);
+        assert!(names.contains(&"build"), "Should find method build inside MyApp, got: {:?}", names);
+        assert!(names.contains(&"Counter"), "Should find class Counter, got: {:?}", names);
+        assert!(names.contains(&"Logging"), "Should find mixin Logging, got: {:?}", names);
+        assert!(names.contains(&"log"), "Should find method log inside Logging, got: {:?}", names);
+        assert!(names.contains(&"Status"), "Should find enum Status, got: {:?}", names);
+        assert!(names.contains(&"StringExtension"), "Should find extension StringExtension, got: {:?}", names);
+        assert!(names.contains(&"capitalize"), "Should find method capitalize inside extension, got: {:?}", names);
+
+        assert!(types.contains(&"class"), "Should have class entity type, got: {:?}", types);
+        assert!(types.contains(&"mixin"), "Should have mixin entity type, got: {:?}", types);
+        assert!(types.contains(&"enum"), "Should have enum entity type, got: {:?}", types);
+        assert!(types.contains(&"extension"), "Should have extension entity type, got: {:?}", types);
+        assert!(types.contains(&"function"), "Should have function entity type, got: {:?}", types);
+
+        // Methods should be nested under their class
+        let build_entity = entities.iter().find(|e| e.name == "build").unwrap();
+        assert!(build_entity.parent_id.is_some(), "build() should be nested under MyApp");
+    }
 }

@@ -615,7 +615,7 @@ fn node_text<'a>(node: Node, source: &'a [u8]) -> &'a str {
 
 fn map_node_type(tree_sitter_type: &str) -> &str {
     match tree_sitter_type {
-        "function_declaration" | "function_definition" | "function_item" => "function",
+        "function_declaration" | "function_definition" | "function_item" | "function_signature" => "function",
         "method_declaration" | "method_definition" | "method" | "singleton_method" => "method",
         "class_declaration" | "class_definition" | "class_specifier" => "class",
         "interface_declaration" => "interface",
@@ -631,8 +631,12 @@ fn map_node_type(tree_sitter_type: &str) -> &str {
         "const_declaration" | "const_item" => "constant",
         "static_item" => "static",
         "decorated_definition" => "decorated_definition",
-        "constructor_declaration" => "constructor",
+        "constructor_declaration" | "constructor_signature" | "constant_constructor_signature" | "factory_constructor_signature" => "constructor",
         "field_declaration" | "public_field_definition" | "field_definition" => "field",
+        "mixin_declaration" => "mixin",
+        "extension_declaration" | "extension_type_declaration" => "extension",
+        "getter_signature" => "getter",
+        "setter_signature" => "setter",
         "property_declaration" => "property",
         "annotation_type_declaration" => "annotation",
         "template_declaration" => "template",

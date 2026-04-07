@@ -96,6 +96,10 @@ fn get_xml() -> Option<Language> {
     Some(tree_sitter_xml::LANGUAGE_XML.into())
 }
 
+fn get_dart() -> Option<Language> {
+    Some(tree_sitter_dart::LANGUAGE.into())
+}
+
 /// Inside JS/TS function bodies, suppress variable declarations so that local
 /// variables are not extracted as nested entities. Inner function/class
 /// declarations are still extracted for diff granularity.
@@ -487,6 +491,29 @@ static KOTLIN_CONFIG: LanguageConfig = LanguageConfig {
     get_language: get_kotlin,
 };
 
+static DART_CONFIG: LanguageConfig = LanguageConfig {
+    id: "dart",
+    extensions: &[".dart"],
+    entity_node_types: &[
+        "function_signature",             // top-level functions and methods
+        "class_declaration",              // classes (including StatelessWidget, StatefulWidget)
+        "mixin_declaration",              // mixins
+        "enum_declaration",               // enums
+        "extension_declaration",          // extension methods
+        "extension_type_declaration",     // extension types (Dart 3+)
+        "getter_signature",               // getters
+        "setter_signature",               // setters
+        "constructor_signature",          // named constructors
+        "constant_constructor_signature", // const constructors
+        "factory_constructor_signature",  // factory constructors
+    ],
+    container_node_types: &["class_body", "enum_body", "extension_body"],
+    call_entity_identifiers: &[],
+    suppressed_nested_entities: &[],
+    scope_boundary_types: &[],
+    get_language: get_dart,
+};
+
 static XML_CONFIG: LanguageConfig = LanguageConfig {
     id: "xml",
     extensions: &[".xml", ".plist", ".svg", ".xhtml", ".csproj", ".fsproj", ".vbproj", ".props", ".targets", ".nuspec", ".resx", ".xaml", ".axml"],
@@ -518,6 +545,7 @@ static ALL_CONFIGS: &[&LanguageConfig] = &[
     &HCL_CONFIG,
     &KOTLIN_CONFIG,
     &XML_CONFIG,
+    &DART_CONFIG,
 ];
 
 pub fn get_language_config(extension: &str) -> Option<&'static LanguageConfig> {
@@ -536,6 +564,7 @@ pub fn get_all_code_extensions() -> &'static [&'static str] {
         ".kt", ".kts",
         ".xml", ".plist", ".svg", ".xhtml", ".csproj", ".fsproj", ".vbproj", ".props", ".targets",
         ".nuspec", ".resx", ".xaml", ".axml",
+        ".dart",
     ];
     EXTENSIONS
 }

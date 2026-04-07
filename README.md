@@ -218,6 +218,7 @@ sem unsetup
 | Bash | `.sh` | functions |
 | HCL/Terraform | `.hcl` `.tf` `.tfvars` | blocks, attributes (qualified names for nested blocks) |
 | Kotlin | `.kt` `.kts` | classes, interfaces, objects, functions, properties, companion objects |
+| Dart/Flutter | `.dart` | classes, mixins, enums, extensions, functions, methods, constructors, getters, setters |
 | Fortran | `.f90` `.f95` `.f` | functions, subroutines, modules, programs |
 | Vue | `.vue` | template/script/style blocks + inner TS/JS entities |
 | XML | `.xml` `.plist` `.svg` `.csproj` | elements (nested, tag-name identity) |
